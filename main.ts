@@ -1,10 +1,18 @@
 // Longest palindromic substring length, one input line at a time.
 //
-// Reads all of stdin, splits it into lines, and prints one integer per
-// line: the length of the longest palindromic substring of that line.
-// Manacher's algorithm gives O(n) time per line, so lines of several
-// thousand characters (or far longer) are handled easily. Characters
-// are compared exactly as written: case and spaces count.
+// Two ways in, same answers either way:
+//   - grader mode: every <id>.in file in the input directory
+//     ($MAKEFUN_INPUT_DIR, else /input) is answered in the output
+//     directory ($MAKEFUN_OUTPUT_DIR, else /output) as <id>.out;
+//   - otherwise stdin is read and answers go to stdout.
+// Either way the input is split into lines and one integer is written
+// per line: the length of the longest palindromic substring of that
+// line. Manacher's algorithm gives O(n) time per line, so lines of
+// several thousand characters (or far longer) are handled easily.
+// Characters are compared exactly as written: case and spaces count.
+
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 function longestPalindromeLength(line: string): number {
   // Work on code points so characters outside the BMP count as one.
@@ -49,11 +57,8 @@ function longestPalindromeLength(line: string): number {
   return best;
 }
 
-const chunks: Buffer[] = [];
-process.stdin.on("data", (chunk: Buffer) => chunks.push(chunk));
-process.stdin.on("end", () => {
-  const text = Buffer.concat(chunks).toString("utf8");
-  if (text.length === 0) return; // no lines in, no lines out
+function answer(text: string): string {
+  if (text.length === 0) return ""; // no lines in, no lines out
   const lines = text.split("\n");
   // A final newline terminates the last line; it does not add an
   // extra empty line. An intentional trailing empty line still
@@ -66,5 +71,25 @@ process.stdin.on("end", () => {
     const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
     out.push(String(longestPalindromeLength(line)));
   }
-  process.stdout.write(out.join("\n") + "\n");
-});
+  return out.join("\n") + "\n";
+}
+
+const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+const caseFiles = existsSync(inputDir)
+  ? readdirSync(inputDir).filter((name) => name.endsWith(".in"))
+  : [];
+
+if (caseFiles.length > 0) {
+  mkdirSync(outputDir, { recursive: true });
+  for (const name of caseFiles) {
+    const text = readFileSync(join(inputDir, name), "utf8");
+    writeFileSync(join(outputDir, name.slice(0, -3) + ".out"), answer(text));
+  }
+} else {
+  const chunks: Buffer[] = [];
+  process.stdin.on("data", (chunk: Buffer) => chunks.push(chunk));
+  process.stdin.on("end", () => {
+    process.stdout.write(answer(Buffer.concat(chunks).toString("utf8")));
+  });
+}

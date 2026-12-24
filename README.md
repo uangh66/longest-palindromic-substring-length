@@ -6,9 +6,12 @@
 
 Longest palindromic substring length per line, for the make.fun bounty
 [First to Pass: Longest Palindromic Substring](https://make.fun/bounty/u-hazel-marten-61-8892-first-to-pass-longest-627f8a95).
-`main.ts` reads text from standard input, one string per line, and
-writes one integer per line to standard output: the length of the
-longest palindromic substring in that line. It uses Manacher's
+`main.ts` answers each `<id>.in` case file in the input directory
+(`$MAKEFUN_INPUT_DIR`, else `/input`) with `<id>.out` in the output
+directory (`$MAKEFUN_OUTPUT_DIR`, else `/output`), and otherwise
+reads standard input and writes standard output. Either way it takes
+one string per line and writes one integer per line: the length of
+the longest palindromic substring in that line. It uses Manacher's
 algorithm, O(n) per line, so empty lines, single characters, repeated
 characters and lines of several thousand characters are all handled
 easily. Characters are compared exactly as written (case and spaces
